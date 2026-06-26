@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuklein Kislotalar Laboratoriyasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030712;--surface:#0c1325;--card:#0f1f3d;--border:#1e3a5f;
+  --cyan:#22d3ee;--cdim:#0e7490;--lime:#a3e635;--pink:#f472b6;
+  --amber:#fbbf24;--purple:#a78bfa;--text:#e2e8f0;--muted:#64748b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+header{position:relative;padding:2.5rem 2rem 1.5rem;text-align:center;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#060e1f,var(--bg));overflow:hidden}
+.dna-canvas{position:absolute;top:0;width:220px;height:100%;opacity:.3;pointer-events:none}
+#dna1{left:0}#dna2{right:0}
+.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.15em;color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);padding:.25rem .8rem;border-radius:999px;margin-bottom:.8rem}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.6rem,4vw,2.8rem);font-weight:700;line-height:1.1;background:linear-gradient(135deg,#fff 0%,var(--cyan) 55%,var(--lime) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem}
+header p{color:var(--muted);font-size:.88rem;max-width:500px;margin:0 auto}
+
+/* NAV */
+.nav-wrap{display:flex;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;padding:0 1rem}
+.nav-wrap::-webkit-scrollbar{display:none}
+.tab-btn{flex-shrink:0;padding:.8rem 1rem;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:color .2s,border-color .2s;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* MAIN */
+main{max-width:880px;margin:0 auto;padding:2rem 1.2rem 5rem}
+.panel{display:none}.panel.active{display:block}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:.6rem;padding:1.4rem;margin-bottom:1.2rem}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.card-desc{font-size:.78rem;color:var(--muted);margin-bottom:1rem;line-height:1.5}
+
+/* INPUTS */
+label{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.35rem}
+textarea,input[type=text],input[type=number],select{
+  width:100%;background:#060e1f;border:1px solid var(--border);border-radius:.45rem;
+  color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  padding:.6rem .85rem;outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical
+}
+textarea:focus,input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+textarea{min-height:85px;letter-spacing:.06em}
+select{font-family:'Inter',sans-serif;cursor:pointer}
+select option{background:#060e1f}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
+.btn{padding:.55rem 1.3rem;border-radius:.45rem;border:none;font-family:'Space Grotesk',sans-serif;font-size:.84rem;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-p{background:linear-gradient(135deg,var(--cdim),var(--cyan));color:#000}
+.btn-p:hover{opacity:.85;transform:translateY(-1px);box-shadow:0 4px 18px rgba(34,211,238,.28)}
+.btn-s{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-s:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* RESULT BOX */
+.rbox{display:none;margin-top:1.1rem;background:#060e1f;border:1px solid var(--border);border-radius:.5rem;padding:1.1rem;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* STAT GRID */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.65rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:.5rem;padding:.8rem .9rem;text-align:center}
+.sv{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;line-height:1.1}
+.sl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+.c-cy{color:var(--cyan)}.c-li{color:var(--lime)}.c-pk{color:var(--pink)}.c-am{color:var(--amber)}.c-pu{color:var(--purple)}.c-mu{color:var(--muted)}
+
+/* SEQUENCE OUTPUT */
+.seqout{font-family:'JetBrains Mono',monospace;font-size:.8rem;word-break:break-all;line-height:1.9;padding:.7rem .85rem;background:var(--card);border-radius:.45rem;border:1px solid var(--border);margin-top:.5rem;letter-spacing:.04em}
+.sA{color:#f87171}.sT{color:#60a5fa}.sG{color:#4ade80}.sC{color:#fbbf24}.sU{color:#e879f9}
+
+/* ALERTS */
+.al{padding:.65rem .9rem;border-radius:.45rem;font-size:.82rem;margin-top:.65rem;line-height:1.5}
+.al-w{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.3);color:var(--amber)}
+.al-i{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25);color:var(--cyan)}
+.al-e{background:rgba(244,114,182,.09);border:1px solid rgba(244,114,182,.3);color:var(--pink)}
+.al-g{background:rgba(163,230,53,.09);border:1px solid rgba(163,230,53,.3);color:var(--lime)}
+
+/* GC BAR */
+.gcbar{display:flex;height:20px;border-radius:5px;overflow:hidden;margin-top:.5rem;border:1px solid var(--border)}
+.gcseg{display:flex;align-items:center;justify-content:center;font-size:.6rem;font-family:'JetBrains Mono',monospace;font-weight:700;transition:width .5s}
+
+/* FORMULA BOX */
+.formula{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:var(--surface);border:1px solid var(--border);padding:.5rem .85rem;border-radius:.4rem;color:var(--amber);margin:.5rem 0;line-height:1.6}
+
+/* SEC HEAD */
+.sec-head{margin-bottom:1.3rem}
+.sec-head h2{font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:700;margin-bottom:.2rem}
+.sec-head p{color:var(--muted);font-size:.82rem}
+
+/* CODON CARDS */
+.ccard{display:inline-block;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:.35rem;padding:.3rem .45rem;min-width:48px;margin:.15rem}
+.cc-cod{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700}
+.cc-aa{font-size:.6rem;color:var(--muted)}
+
+footer{text-align:center;color:var(--muted);font-size:.72rem;padding:1.2rem;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<header>
+  <canvas id="dna1" class="dna-canvas" width="220" height="160"></canvas>
+  <canvas id="dna2" class="dna-canvas" width="220" height="160"></canvas>
+  <div class="badge">⬡ MOLEKULYAR BIOLOGIYA · KALKULYATOR</div>
+  <h1>Nuklein Kislotalar<br>Laboratoriyasi</h1>
+  <p>DNK va RNK uchun professional hisob-kitob vositasi — GC%, Tm, komplementar zanjir, translyatsiya va boshqalar</p>
+</header>
+
+<nav class="nav-wrap" role="tablist">
+  <button class="tab-btn active" onclick="switchTab('gc',this)">🧬 GC% Tahlil</button>
+  <button class="tab-btn" onclick="switchTab('comp',this)">🔗 Komplementar</button>
+  <button class="tab-btn" onclick="switchTab('tm',this)">🔗 H-Bog' Hisoblash</button>
+  <button class="tab-btn" onclick="switchTab('mw',this)">⚗️ DNK Massa</button>
+  <button class="tab-btn" onclick="switchTab('trans',this)">🔄 Transkriptsiya</button>
+  <button class="tab-btn" onclick="switchTab('transl',this)">🧪 Translyatsiya</button>
+  <button class="tab-btn" onclick="switchTab('cpg',this)">🏝️ CpG Orol</button>
+  <button class="tab-btn" onclick="switchTab('primer',this)">🔬 Primer Tahlil</button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════ 1. GC% ═══════════════════════ -->
+<div id="tab-gc" class="panel active">
+  <div class="sec-head"><h2>GC% va Nukleotid Tarkibi</h2><p>Ketma-ketlikdagi guanin/sitozin foizini va barcha nukleotid nisbatlarini hisoblang</p></div>
+  <div class="card">
+    <div class="card-title">🧬 DNK / RNK Ketma-ketlik</div>
+    <div class="card-desc">Faqat A, T, G, C (yoki U) harflari kiriting. Bo'shliq, raqam va boshqa belgilar avtomatik o'chiriladi.</div>
+    <label>KETMA-KETLIK</label>
+    <textarea id="gc-seq" placeholder="Masalan: ATGCGATCGATCGCGATCGATCGAT..." spellcheck="false"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcGC()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('gc')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('gc')">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="gc-res">
+    <div class="sgrid" id="gc-stats"></div>
+    <div style="margin-top:1rem"><label>NUKLEOTID TAQSIMOTI</label><div class="gcbar" id="gc-bar"></div><div id="gc-leg" style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.4rem;font-size:.75rem;font-family:'JetBrains Mono',monospace"></div></div>
+    <div style="margin-top:1rem"><label>RANGLI KETMA-KETLIK</label><div class="seqout" id="gc-colored"></div></div>
+    <div id="gc-alerts"></div>
+  </div>
+
+  <!-- ── DNK Uzunligi (nukleotid soni bo'yicha) ── -->
+  <div class="card" style="margin-top:1.6rem;border-top:2px solid var(--cyan)">
+    <div class="card-title">📏 DNK Uzunligini Hisoblash (nukleotid soni bo'yicha)</div>
+    <div class="card-desc">
+      Har bir nukleotid juftligi orasidagi masofa <strong style="color:var(--amber)">0.34 nm</strong> (yoki <strong style="color:var(--amber)">3.4 Å</strong>) ga teng.<br>
+      <span style="font-family:'JetBrains Mono',monospace;color:var(--cyan)">Formula: L = n × 0.34 nm</span> &nbsp;|&nbsp;
+      <span style="font-size:.78rem;color:var(--muted)">Masalan: 100 nukleotid → 100 × 0.34 = 34 nm (340 Å)</span>
+    </div>
+    <label>NUKLEOTIDLAR SONI (n)</label>
+    <input type="number" id="len-n" value="0" min="0" placeholder="Masalan: 100">
+    <div class="row2" style="margin-top:.8rem">
+      <div>
+        <label>ZANJIR TURI</label>
+        <select id="len-strand">
+          <option value="single">Bir zanjirdagi nukleotid soni (to'g'ridan-to'g'ri hisoblanadi)</option>
+          <option value="double">Ikki zanjirdagi JAMI nukleotid soni (avval ÷2 qilinadi)</option>
+        </select>
+      </div>
+      <div>
+        <label>BIRLIK</label>
+        <select id="len-unit">
+          <option value="both">nm va Å (ikkalasi)</option>
+          <option value="nm">Faqat nm</option>
+          <option value="A">Faqat Å</option>
+          <option value="um">Mikrometr (μm)</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcLen()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="document.getElementById('len-n').value=100">Namuna (100 nt)</button>
+      <button class="btn btn-s" onclick="document.getElementById('len-n').value=0;document.getElementById('len-res').style.display='none'">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="len-res">
+    <div class="sgrid" id="len-stats"></div>
+    <div id="len-formula" style="margin-top:.9rem"></div>
+    <div id="len-advice" style="margin-top:.65rem"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 2. KOMPLEMENTAR ═══════════════════════ -->
+
+<div id="tab-comp" class="panel">
+  <div class="sec-head"><h2>Komplementar va Antiparallel Zanjir</h2><p>Watson-Crick qoidasi asosida komplementar va teskari komplementar zanjirni hosil qiling</p></div>
+  <div class="card">
+    <div class="card-title">🔗 Manba Ketma-ketlik</div>
+    <div class="card-desc">DNK (A,T,G,C) yoki RNK (A,U,G,C) ketma-ketligini kiriting. Tur avtomatik aniqlanadi.</div>
+    <label>KETMA-KETLIK (5'→3')</label>
+    <textarea id="comp-seq" placeholder="5'-ATGCGATCGATCG...-3'" spellcheck="false"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcComp()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('comp')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('comp')">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="comp-res"><div id="comp-out"></div></div>
+</div>
+
+<!-- ═══════════════════════ 3. H-BOG' ═══════════════════════ -->
+<div id="tab-tm" class="panel">
+  <div class="sec-head">
+    <h2>DNK Vodorod Bog'lari Hisoblash</h2>
+    <p>Ikki zanjirli DNK dupleksidagi umumiy vodorod bog'lar soni va bog'lanish energiyasini hisoblang</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🔗 DNK Ketma-ketlik</div>
+    <div class="card-desc">
+      <span style="color:#60a5fa;font-weight:600">A=T</span> juftligi → <strong style="color:#60a5fa">2 vodorod bog'</strong> &nbsp;|&nbsp;
+      <span style="color:#4ade80;font-weight:600">G≡C</span> juftligi → <strong style="color:#4ade80">3 vodorod bog'</strong><br>
+      <span style="font-family:'JetBrains Mono',monospace;color:var(--amber)">Formula: H = 2×(A+T) + 3×(G+C)</span>
+    </div>
+    <label>DNK KETMA-KETLIGI (bir zanjir)</label>
+    <textarea id="tm-seq" placeholder="Masalan: ATGCGATCGATCGCTAGCATCG..." spellcheck="false"></textarea>
+    <div class="row2" style="margin-top:.9rem">
+      <div>
+        <label>ZANJIR TURI</label>
+        <select id="hb-strand">
+          <option value="single">Bir zanjir kiritilgan</option>
+          <option value="double">Ikki zanjir (to'liq dupleks)</option>
+        </select>
+      </div>
+      <div>
+        <label>HARORAT (°C) — energiya uchun</label>
+        <input type="number" id="hb-temp" value="37" min="0" max="100">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcHbond()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('tm')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('tm')">Tozalash</button>
+    </div>
+  </div>
+  <div class="card" style="padding:1rem 1.3rem">
+    <div class="card-title" style="font-size:.88rem;margin-bottom:.6rem">Vodorod Bog' Sxemasi</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.95rem;line-height:2.4">
+      <div><span style="color:#f87171">A</span> <span style="color:var(--muted)">— —</span> <span style="color:#60a5fa">T</span> &nbsp;&nbsp;<span style="font-size:.72rem;color:var(--muted)">2 ta vodorod bog'</span></div>
+      <div><span style="color:#4ade80">G</span> <span style="color:var(--muted)">≡ ≡ ≡</span> <span style="color:#fbbf24">C</span> &nbsp;&nbsp;<span style="font-size:.72rem;color:var(--muted)">3 ta vodorod bog'</span></div>
+    </div>
+  </div>
+  <div class="rbox" id="tm-res">
+    <div class="sgrid" id="tm-stats"></div>
+    <div id="tm-formula" style="margin-top:.9rem"></div>
+    <div id="hb-visual" style="margin-top:.9rem"></div>
+    <div id="tm-advice" style="margin-top:.65rem"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 4. DNK MASSA ═══════════════════════ -->
+<div id="tab-mw" class="panel">
+  <div class="sec-head">
+    <h2>DNK Massasi va Uzunligi</h2>
+    <p>Nukleotidlar soni bo'yicha DNK molekulasining massasini va fizik uzunligini hisoblang</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚗️ Hisoblash Usuli</div>
+    <div class="card-desc">Aniq massalar (har bir nukleotid alohida) yoki sodda o'rtacha usul (1 nukleotid ≈ 345 g/mol) orasida tanlang</div>
+    <select id="mw-method" onchange="toggleMwMethod()">
+      <option value="exact">Aniq usul — A,T,G,C massalari alohida (313.21/304.19/329.21/289.18)</option>
+      <option value="avg">Sodda o'rtacha usul — 1 nukleotid ≈ 345 g/mol</option>
+    </select>
+  </div>
+
+  <div class="card" id="mw-exact-card">
+    <div class="card-title">🔬 Nukleotid Sonlarini Kiriting (aniq usul)</div>
+    <div class="card-desc">
+      Dezoksiribonukleotid monofosfit massalari:<br>
+      <span style="color:#f87171;font-family:'JetBrains Mono',monospace">dAMP = 313.21</span> &nbsp;
+      <span style="color:#60a5fa;font-family:'JetBrains Mono',monospace">dTMP = 304.19</span> &nbsp;
+      <span style="color:#4ade80;font-family:'JetBrains Mono',monospace">dGMP = 329.21</span> &nbsp;
+      <span style="color:#fbbf24;font-family:'JetBrains Mono',monospace">dCMP = 289.18</span> g/mol
+    </div>
+    <div class="row2">
+      <div><label style="color:#f87171">ADENIN (A) soni</label><input type="number" id="mw-a" value="0" min="0"></div>
+      <div><label style="color:#60a5fa">TIAMIN (T) soni</label><input type="number" id="mw-t" value="0" min="0"></div>
+    </div>
+    <div class="row2" style="margin-top:.8rem">
+      <div><label style="color:#4ade80">GUANIN (G) soni</label><input type="number" id="mw-g" value="0" min="0"></div>
+      <div><label style="color:#fbbf24">SITOZIN (C) soni</label><input type="number" id="mw-c" value="0" min="0"></div>
+    </div>
+  </div>
+
+  <div class="card" id="mw-avg-card" style="display:none">
+    <div class="card-title">📐 Nukleotidlar Soni (sodda usul)</div>
+    <div class="card-desc">
+      Bu usulda har bir nukleotidning aniq turi farqlanmaydi — o'rtacha massa <strong style="color:var(--amber)">345 g/mol</strong> qo'llaniladi (ko'p darsliklarda ishlatiladigan soddalashtirish).
+    </div>
+    <label>JAMI NUKLEOTIDLAR SONI (n)</label>
+    <input type="number" id="mw-n-avg" value="0" min="0" placeholder="Masalan: 1000">
+  </div>
+
+  <div class="card">
+    <div class="card-title">📏 Zanjir va Qo'shimcha Parametrlar</div>
+    <div class="row2">
+      <div>
+        <label>ZANJIR TURI</label>
+        <select id="mw-strand">
+          <option value="single">Bir zanjir (ssDNA)</option>
+          <option value="double">Ikki zanjir (dsDNA) — komplementar avtomatik</option>
+        </select>
+      </div>
+      <div>
+        <label>UZUNLIK BIRLIGI</label>
+        <select id="mw-lenunit">
+          <option value="nm">Nanometr (nm)</option>
+          <option value="um">Mikrometr (μm)</option>
+          <option value="A">Angstrem (Å)</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcMW()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('mw')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('mw')">Tozalash</button>
+    </div>
+  </div>
+
+  <div class="card" id="mw-ref-card" style="padding:1rem 1.3rem">
+    <div class="card-title" style="font-size:.88rem;margin-bottom:.6rem">Nukleotid Massalari</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.78rem;font-family:'JetBrains Mono',monospace">
+      <thead><tr style="background:var(--surface)">
+        <th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:left;color:var(--muted)">Nukleotid</th>
+        <th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:center;color:var(--muted)">Formula</th>
+        <th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:center;color:var(--muted)">Massa (g/mol)</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="border:1px solid var(--border);padding:.38rem .65rem;color:#f87171">dAMP — Adenin</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center">C&#x2081;&#x2080;H&#x2081;&#x2084;N&#x2085;O&#x2086;P</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center;color:#f87171">313.21</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:.38rem .65rem;color:#60a5fa">dTMP — Tiamin</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center">C&#x2081;&#x2080;H&#x2081;&#x2085;N&#x2082;O&#x2088;P</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center;color:#60a5fa">304.19</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:.38rem .65rem;color:#4ade80">dGMP — Guanin</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center">C&#x2081;&#x2080;H&#x2081;&#x2084;N&#x2085;O&#x2087;P</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center;color:#4ade80">329.21</td></tr>
+        <tr><td style="border:1px solid var(--border);padding:.38rem .65rem;color:#fbbf24">dCMP — Sitozin</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center">C&#x2089;H&#x2081;&#x2084;N&#x2083;O&#x2087;P</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center;color:#fbbf24">289.18</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:.68rem;color:var(--muted);margin-top:.4rem">Polimer zanjirda har bir kondensatsiyada H&#x2082;O (18.02 g/mol) chiqariladi</p>
+  </div>
+
+  <div class="rbox" id="mw-res">
+    <div class="sgrid" id="mw-stats"></div>
+    <div id="mw-length" style="margin-top:.9rem"></div>
+    <div id="mw-break" style="margin-top:.9rem"></div>
+    <div id="mw-advice" style="margin-top:.65rem"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 5. TRANSKRIPTSIYA ═══════════════════════ -->
+<div id="tab-trans" class="panel">
+  <div class="sec-head"><h2>Transkriptsiya (DNK → mRNK)</h2><p>DNK zanjiridan mRNK hosil qiling</p></div>
+  <div class="card">
+    <div class="card-title">🔄 Transkriptsiya</div>
+    <div class="card-desc">Kodlovchi yoki matritsa zanjirni kiriting. T→U o'zgarishi avtomatik amalga oshiriladi.</div>
+    <label>DNK KETMA-KETLIGI</label>
+    <textarea id="trans-seq" placeholder="DNK ketma-ketligi..." spellcheck="false"></textarea>
+    <div class="row2" style="margin-top:.9rem">
+      <div><label>KIRISH TURI</label>
+        <select id="trans-type"><option value="coding">Kodlovchi zanjir (5'→3')</option><option value="template">Matritsa zanjir (3'→5')</option></select>
+      </div>
+      <div><label>PROSES ETISH</label>
+        <select id="trans-proc"><option value="none">Xom transkript</option><option value="euk">Eukaryotik (5' qopqoq + poli-A)</option></select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcTrans()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('trans')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('trans')">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="trans-res"><div id="trans-out"></div></div>
+</div>
+
+<!-- ═══════════════════════ 6. TRANSLYATSIYA ═══════════════════════ -->
+<div id="tab-transl" class="panel">
+  <div class="sec-head"><h2>Translyatsiya (mRNK → Oqsil)</h2><p>mRNK kodonlarini aminokislotalarga aylantiring</p></div>
+  <div class="card">
+    <div class="card-title">🧪 mRNK → Aminokislota Zanjiri</div>
+    <div class="card-desc">mRNK ketma-ketligini kiriting (U ishlatiladi). AUG kodonidan boshlab oqsil zanjiri hosil bo'ladi.</div>
+    <label>mRNK KETMA-KETLIGI</label>
+    <textarea id="transl-seq" placeholder="5'-AUGCCGAUUCGA...-3'" spellcheck="false"></textarea>
+    <div class="row2" style="margin-top:.9rem">
+      <div><label>O'QISH RAMKASI</label>
+        <select id="transl-frame"><option value="auto">Avtomatik (AUG izlash)</option><option value="1">+1 ramka</option><option value="2">+2 ramka</option><option value="3">+3 ramka</option></select>
+      </div>
+      <div><label>STOP KODON</label>
+        <select id="transl-stop"><option value="show">Ko'rsatish</option><option value="hide">Yashirish</option></select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcTransl()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('transl')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('transl')">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="transl-res"><div id="transl-out"></div></div>
+</div>
+
+<!-- ═══════════════════════ 7. CpG ═══════════════════════ -->
+<div id="tab-cpg" class="panel">
+  <div class="sec-head"><h2>CpG Orollari Tahlili</h2><p>CpG dinukleotid zichligi va epigenetik ahamiyatini aniqlang</p></div>
+  <div class="card">
+    <div class="card-title">🏝️ CpG Tahlili</div>
+    <div class="card-desc">CpG oroli mezoni: GC% ≥ 50%, CpG nisbati ≥ 0.6, uzunlik ≥ 200 bp</div>
+    <label>DNK KETMA-KETLIGI</label>
+    <textarea id="cpg-seq" placeholder="DNK ketma-ketligi (≥20 bp)..." spellcheck="false"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcCpG()">▶ Hisoblash</button>
+      <button class="btn btn-s" onclick="loadSample('cpg')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('cpg')">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="cpg-res">
+    <div class="sgrid" id="cpg-stats"></div>
+    <div id="cpg-verdict" style="margin-top:.9rem"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 8. PRIMER ═══════════════════════ -->
+<div id="tab-primer" class="panel">
+  <div class="sec-head"><h2>PCR Primer Tahlili</h2><p>Forward va reverse primerlar uchun to'liq tahlil: Tm, GC%, dimer, hairpin</p></div>
+  <div class="card">
+    <div class="card-title">🔬 Forward va Reverse Primer</div>
+    <div class="card-desc">Ikkala primerni kiriting — PCR optimizatsiyasi uchun to'liq tahlil amalga oshiriladi</div>
+    <label>FORWARD PRIMER (5'→3')</label>
+    <input type="text" id="fwd-seq" placeholder="GCATGCATGCATGCAT..." spellcheck="false" style="margin-bottom:.9rem">
+    <label>REVERSE PRIMER (5'→3')</label>
+    <input type="text" id="rev-seq" placeholder="ATCGATCGATCGATCG..." spellcheck="false">
+    <div class="row2" style="margin-top:.9rem">
+      <div><label>Na⁺ (mM)</label><input type="number" id="p-na" value="50"></div>
+      <div><label>AMPLIKON UZUNLIGI (bp)</label><input type="number" id="p-amp" value="500"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="calcPrimer()">▶ Tahlil qilish</button>
+      <button class="btn btn-s" onclick="loadSample('primer')">Namuna</button>
+      <button class="btn btn-s" onclick="clearPanel('primer')">Tozalash</button>
+    </div>
+  </div>
+  <div class="rbox" id="primer-res"><div id="primer-out"></div></div>
+</div>
+
+</main>
+<footer><strong style="color:var(--cyan)">Nuklein Kislotalar Laboratoriyasi</strong> · Barcha hisob-kitoblar standart biologik formulalar asosida · 2024</footer>
+
+<script>
+// ═══════════════ DNA HELIX ANIMATION ═══════════════
+function animateDNA(id){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');let t=0;
+  const W=c.width,H=c.height;
+  const cols=['#22d3ee','#a3e635','#f472b6','#fbbf24'];
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<30;i++){
+      const y=(i/30)*H;const ph=(i/30)*Math.PI*3+t;
+      const x1=W/2+Math.sin(ph)*50,x2=W/2+Math.sin(ph+Math.PI)*50;
+      const al=0.5+0.5*Math.sin(ph);
+      ctx.beginPath();ctx.arc(x1,y+2,3.5,0,Math.PI*2);ctx.fillStyle=`rgba(34,211,238,${al*.85})`;ctx.fill();
+      ctx.beginPath();ctx.arc(x2,y+2,3.5,0,Math.PI*2);ctx.fillStyle=`rgba(163,230,53,${(1-al)*.85})`;ctx.fill();
+      if(i%3===0){ctx.beginPath();ctx.moveTo(x1,y+2);ctx.lineTo(x2,y+2);ctx.strokeStyle=cols[Math.floor(i/3)%4]+'55';ctx.lineWidth=1.5;ctx.stroke();}
+    }
+    t+=0.016;requestAnimationFrame(frame);
+  }
+  frame();
+}
+animateDNA('dna1');animateDNA('dna2');
+
+// ═══════════════ TAB SWITCH ═══════════════
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════ SHOW RESULT ═══════════════
+function showRes(id){
+  const el=document.getElementById(id);
+  el.style.display='block';
+}
+
+// ═══════════════ CLEAR ═══════════════
+function clearPanel(name){
+  const map={
+    gc:['gc-seq','gc-res'],comp:['comp-seq','comp-res'],tm:['tm-seq','tm-res'],
+    mw:['mw-a','mw-res'],trans:['trans-seq','trans-res'],transl:['transl-seq','transl-res'],
+    cpg:['cpg-seq','cpg-res'],primer:['fwd-seq','primer-res','rev-seq']
+  };
+  const [si,ri]=map[name];
+  si.split(',').forEach(id=>{var el2=document.getElementById(id.trim());if(el2)el2.value=el2.type==='number'?'0':'';});
+  if(name==='mw'){['mw-t','mw-g','mw-c','mw-n-avg'].forEach(function(id){var el2=document.getElementById(id);if(el2)el2.value='0';});document.getElementById('mw-method').value='exact';toggleMwMethod();}
+  // also clear extra fields for primer
+  if(name==='primer'){const r2=document.getElementById('rev-seq');if(r2)r2.value='';}
+  const rb=document.getElementById(ri);if(rb)rb.style.display='none';
+}
+
+// ═══════════════ HELPERS ═══════════════
+function clean(s){return s.toUpperCase().replace(/[^ATGCU]/g,'').replace(/U/g,'T')}
+function cleanU(s){return s.toUpperCase().replace(/[^ATGCU]/g,'').replace(/T/g,'U')}
+function isRNA(s){s=s.toUpperCase();return s.includes('U')&&!s.includes('T')}
+
+function colorize(seq){
+  return seq.split('').map(c=>{
+    const m={A:'sA',T:'sT',G:'sG',C:'sC',U:'sU'};
+    return `<span class="${m[c]||''}">${c}</span>`;
+  }).join('');
+}
+
+function mkStat(val,lbl,cls='c-cy'){
+  return `<div class="stat"><div class="sv ${cls}">${val}</div><div class="sl">${lbl}</div></div>`;
+}
+
+// ═══════════════ SAMPLES ═══════════════
+const SAMPLES={
+  gc:'ATGCGATCGATCGCGATCGATCGATATAGCGCGCGATATATGCATGCATGCGCGCGATCGATCGATCGATCGGCGCGCATATATCGATCG',
+  comp:'ATGCGATCGATCGCTAGCTAGCATCGATCG',
+  tm:'GCATGCATGCATGCAT',
+  mw:{a:12,t:10,g:8,c:9},
+  trans:'ATGCCGATTCGAATCGCTATCGATCGATCGATCGATAA',
+  transl:'AUGCCGAUUCGAAUCGCUAUCGAUCGAUCGAUCGAUAA',
+  cpg:'CGCGCGCGATCGCGCGCGTATGCGCGCGCGTACGCGCGCGATCGCGCGATCGATCGATCGCGCGCGCGATCGCGATCGCGCGCGCGATCGCGCG',
+  primer:{fwd:'GCATGCATGCATGCAT',rev:'ATCGATCGATCGATCG'}
+};
+
+function loadSample(name){
+  if(name==='primer'){
+    document.getElementById('fwd-seq').value=SAMPLES.primer.fwd;
+    document.getElementById('rev-seq').value=SAMPLES.primer.rev;
+  } else if(name==='mw'){
+    var s=SAMPLES.mw;
+    document.getElementById('mw-a').value=s.a;
+    document.getElementById('mw-t').value=s.t;
+    document.getElementById('mw-g').value=s.g;
+    document.getElementById('mw-c').value=s.c;
+    document.getElementById('mw-n-avg').value=s.a+s.t+s.g+s.c;
+    document.getElementById('mw-method').value='exact';
+    toggleMwMethod();
+  } else {
+    var el=document.getElementById(name+'-seq');
+    if(el) el.value=SAMPLES[name];
+  }
+}
+
+// ═══════════════ 1. GC% ═══════════════
+function calcGC(){
+  const raw=document.getElementById('gc-seq').value.trim();
+  if(!raw){alert('Ketma-ketlik kiriting!');return;}
+  const seq=clean(raw);
+  if(seq.length<2){alert('Kamida 2 ta nukleotid kiriting!');return;}
+
+  let A=0,T=0,G=0,C=0;
+  for(const c of seq){if(c==='A')A++;else if(c==='T')T++;else if(c==='G')G++;else if(c==='C')C++;}
+  const n=A+T+G+C;
+  const gc=((G+C)/n*100).toFixed(1);
+  const at=(100-parseFloat(gc)).toFixed(1);
+  const ratio=((G+C)/(A+T)||0).toFixed(2);
+
+  document.getElementById('gc-stats').innerHTML=
+    mkStat(n,'Uzunlik (bp)','c-cy')+
+    mkStat(gc+'%','GC%',parseFloat(gc)>65||parseFloat(gc)<35?'c-pk':'c-li')+
+    mkStat(at+'%','AT%','c-pu')+
+    mkStat(ratio,'GC/AT nisbati','c-am')+
+    mkStat(A,'Adenin (A)','sA')+mkStat(T,'Tiamin (T)','sT')+mkStat(G,'Guanin (G)','sG')+mkStat(C,'Sitozin (C)','sC');
+
+  const pA=(A/n*100).toFixed(1),pT=(T/n*100).toFixed(1),pG=(G/n*100).toFixed(1),pC=(C/n*100).toFixed(1);
+  document.getElementById('gc-bar').innerHTML=
+    `<div class="gcseg" style="width:${pA}%;background:#7f1d1d;color:#fca5a5">${pA>8?pA+'%':''}</div>`+
+    `<div class="gcseg" style="width:${pT}%;background:#1e3a5f;color:#93c5fd">${pT>8?pT+'%':''}</div>`+
+    `<div class="gcseg" style="width:${pG}%;background:#14532d;color:#86efac">${pG>8?pG+'%':''}</div>`+
+    `<div class="gcseg" style="width:${pC}%;background:#713f12;color:#fde68a">${pC>8?pC+'%':''}</div>`;
+
+  document.getElementById('gc-leg').innerHTML=
+    `<span style="color:#f87171">■ A: ${A} (${pA}%)</span>`+
+    `<span style="color:#60a5fa">■ T: ${T} (${pT}%)</span>`+
+    `<span style="color:#4ade80">■ G: ${G} (${pG}%)</span>`+
+    `<span style="color:#fbbf24">■ C: ${C} (${pC}%)</span>`;
+
+  document.getElementById('gc-colored').innerHTML=colorize(seq);
+
+  let alerts='';
+  if(parseFloat(gc)>70) alerts+=`<div class="al al-w">⚠️ GC% juda yuqori (${gc}%) — G-kvadruplet yoki soch-to'g'nok strukturasi bo'lishi mumkin</div>`;
+  if(parseFloat(gc)<30) alerts+=`<div class="al al-w">⚠️ GC% juda past (${gc}%) — ketma-ketlik beqaror, Tm past</div>`;
+  if(parseFloat(gc)>=45&&parseFloat(gc)<=65) alerts+=`<div class="al al-g">✅ GC% optimal diapazonida (${gc}%) — ketma-ketlik barqaror</div>`;
+  document.getElementById('gc-alerts').innerHTML=alerts;
+
+  showRes('gc-res');
+}
+
+// ─── DNK Uzunligi (nukleotid soni bo'yicha) ───
+function calcLen(){
+  const nInput = parseInt(document.getElementById('len-n').value) || 0;
+  if (nInput <= 0) { alert("Nukleotidlar sonini kiriting!"); return; }
+
+  const strand = document.getElementById('len-strand').value;
+  const unit = document.getElementById('len-unit').value;
+
+  // Asosiy doimiylik: 1 nukleotid juftligi = 0.34 nm = 3.4 Å
+  const nmPerNt = 0.34;
+  const angPerNt = 3.4;
+
+  // Agar "ikki zanjir" tanlangan bo'lsa, kiritilgan son IKKI ZANJIRDAGI JAMI nukleotid soni
+  // hisoblanadi — uzunlikni topish uchun avval bitta zanjirdagi nukleotid soniga bo'linadi (÷2)
+  let n; // bitta zanjirdagi nukleotid soni (uzunlik shu asosida hisoblanadi)
+  let totalNt; // ikki zanjirdagi jami nukleotid soni (agar double bo'lsa)
+
+  if (strand === 'double') {
+    n = nInput / 2;
+    totalNt = nInput;
+  } else {
+    n = nInput;
+    totalNt = nInput;
+  }
+
+  const lengthNm = n * nmPerNt;
+  const lengthAng = n * angPerNt;
+  const lengthUm = lengthNm / 1000;
+  const turns = (n / 10).toFixed(2);
+
+  let statsHtml = '';
+  if (unit === 'both' || unit === 'nm') {
+    statsHtml += mkStat(lengthNm.toFixed(2) + ' nm', "Uzunlik (nanometr)", 'c-cy');
+  }
+  if (unit === 'both' || unit === 'A') {
+    statsHtml += mkStat(lengthAng.toFixed(1) + ' Å', "Uzunlik (angstrem)", 'c-li');
+  }
+  if (unit === 'um') {
+    statsHtml += mkStat(lengthUm.toFixed(5) + ' μm', "Uzunlik (mikrometr)", 'c-li');
+  }
+  if (strand === 'double') {
+    statsHtml += mkStat(totalNt + ' nt', 'Jami nukleotid (2 zanjir)', 'c-am');
+    statsHtml += mkStat(n + ' bp', "Bitta zanjirdagi nukleotid (n÷2)", 'c-pk');
+  } else {
+    statsHtml += mkStat(n + ' nt', 'Nukleotidlar soni', 'c-am');
+  }
+  statsHtml += mkStat(turns, "To'liq spiral aylanish (10bp/1)", 'c-pu');
+
+  document.getElementById('len-stats').innerHTML = statsHtml;
+
+  let formulaHtml = '';
+  if (strand === 'double') {
+    formulaHtml += `
+    <div class="formula" style="color:var(--pink)">
+      Jami nukleotid (2 zanjir) = ${totalNt}<br>
+      Bitta zanjirdagi nukleotid = ${totalNt} ÷ 2 = <strong>${n} ta</strong>
+    </div>`;
+  }
+  formulaHtml += `
+    <div class="formula">
+      L = n × 0.34 nm<br>
+      L = ${n} × 0.34 = <strong>${lengthNm.toFixed(2)} nm</strong>
+    </div>
+    <div class="formula" style="margin-top:.4rem;color:var(--lime)">
+      L = n × 3.4 Å<br>
+      L = ${n} × 3.4 = <strong>${lengthAng.toFixed(1)} Å</strong>
+    </div>
+    <div class="formula" style="margin-top:.4rem;color:var(--purple)">
+      Spiral aylanishlar = n ÷ 10 = ${n} ÷ 10 = <strong>${turns} marta</strong>
+    </div>`;
+  document.getElementById('len-formula').innerHTML = formulaHtml;
+
+  let adv = `<div class="al al-i">ℹ️ B-shaklli DNK spiralida har bir to'liq aylanish 10 nukleotid juftligini va 3.4 nm (34 Å) masofani egallaydi.</div>`;
+  if (strand === 'double') {
+    adv += `<div class="al al-g" style="margin-top:.5rem">✅ Ikki zanjirli DNK kiritildi: jami ${totalNt} nukleotiddan ${n} tasi har bir zanjirga to'g'ri keladi (chunki ikki zanjir bir-biriga komplementar va parallel joylashgan). Uzunlik shu ${n} ta nukleotid asosida hisoblandi — ikki zanjirning umumiy molekula uzunligi bitta zanjir uzunligiga teng, faqat massa ikki marta ortadi.</div>`;
+  }
+  if (n >= 1000) {
+    adv += `<div class="al al-w" style="margin-top:.5rem">⚠️ Katta DNK fragmenti (${n} bp = ${(lengthNm/1000).toFixed(2)} μm) — bu odatda gen yoki plazmid o'lchamiga to'g'ri keladi.</div>`;
+  }
+  document.getElementById('len-advice').innerHTML = adv;
+
+  showRes('len-res');
+}
+
+// ═══════════════ 2. KOMPLEMENTAR ═══════════════
+function calcComp(){
+  const raw=document.getElementById('comp-seq').value.trim();
+  if(!raw){alert('Ketma-ketlik kiriting!');return;}
+  const rna=isRNA(raw);
+  const seq=clean(raw);
+  if(!seq.length){alert('Faqat A,T,G,C yoki A,U,G,C harflari kiriting!');return;}
+
+  const cmap=rna?{A:'T',T:'A',G:'C',C:'G'}:{A:'T',T:'A',G:'C',C:'G'};
+  const comp=seq.split('').map(c=>cmap[c]||c).join('');
+  const anticomp=comp.split('').reverse().join('');
+  const rev=seq.split('').reverse().join('');
+
+  // For display: if RNA input, show U instead of T
+  function disp(s){return rna?s.replace(/T/g,'U'):s;}
+
+  document.getElementById('comp-out').innerHTML=`
+    <div style="margin-bottom:.9rem"><label>MANBA: ${rna?'RNK':'DNK'} (5'→3') — ${seq.length} ${rna?'nt':'bp'}</label>
+      <div class="seqout">${colorize(disp(seq))}</div></div>
+    <div style="margin-bottom:.9rem"><label>KOMPLEMENTAR (3'→5')</label>
+      <div class="seqout">${colorize(disp(comp))}</div></div>
+    <div style="margin-bottom:.9rem"><label>ANTIPARALLEL KOMPLEMENTAR (5'→3') — PCR Reverse Primer uchun</label>
+      <div class="seqout">${colorize(disp(anticomp))}</div></div>
+    <div><label>TESKARI KETMA-KETLIK (3'→5')</label>
+      <div class="seqout">${colorize(disp(rev))}</div></div>
+    <div class="al al-i" style="margin-top:.65rem">ℹ️ Watson-Crick: A↔${rna?'U':'T'} (2 H-bog'), G↔C (3 H-bog'). ${rna?'RNK: A↔U juftlashuvi.':''}</div>`;
+
+  showRes('comp-res');
+}
+
+// ═══════════════ 3. Tm ═══════════════
+function calcHbond(){
+  const raw=document.getElementById('tm-seq').value.trim();
+  if(!raw){alert('Ketma-ketlik kiriting!');return;}
+  const seq=clean(raw);
+  if(seq.length<2){alert('Kamida 2 ta nukleotid kiriting!');return;}
+
+  let A=0,T=0,G=0,C=0;
+  for(const c of seq){if(c==='A')A++;else if(c==='T')T++;else if(c==='G')G++;else if(c==='C')C++;}
+  const n=A+T+G+C;
+  const at=A+T, gc=G+C;
+
+  // H-bond counts: A=T has 2, G≡C has 3
+  const hAt=2*at;
+  const hGc=3*gc;
+  const totalH=hAt+hGc;
+  const hPerBp=(totalH/n).toFixed(2);
+
+  // Approximate bond energy: AT~2.0, GC~2.9 kcal/mol average
+  const energyAt=2.0*at;
+  const energyGc=2.9*gc;
+  const totalEnergy=(energyAt+energyGc).toFixed(1);
+  const gcPct=(gc/n*100).toFixed(1);
+
+  let stabilityLabel,stabilityClass;
+  if(gc/n>=0.6){stabilityLabel='Juda Barqaror';stabilityClass='c-li';}
+  else if(gc/n>=0.4){stabilityLabel="O'rtacha";stabilityClass='c-cy';}
+  else{stabilityLabel='Nisbatan Beqaror';stabilityClass='c-am';}
+
+  document.getElementById('tm-stats').innerHTML=
+    mkStat(totalH,"Jami H-bog’ soni",'c-cy')+
+    mkStat(hAt,"A=T bog’lari (×2)",'sT')+
+    mkStat(hGc,"G≡C bog’lari (×3)",'sG')+
+    mkStat(hPerBp,"Oʼrtacha H-bog’/juft",'c-pu')+
+    mkStat(totalEnergy+' kcal/mol',"Bog' energiyasi",'c-am')+
+    mkStat(stabilityLabel,'Barqarorlik',stabilityClass);
+
+  const pAt=(hAt/totalH*100).toFixed(1);
+  const pGc=(hGc/totalH*100).toFixed(1);
+
+  document.getElementById('tm-formula').innerHTML=
+    '<div class="formula">' +
+    'H = 2&times;(A+T) + 3&times;(G+C)<br>' +
+    'H = 2&times;('+at+') + 3&times;('+gc+')<br>' +
+    'H = '+hAt+' + '+hGc+' = <strong>'+totalH+' vodorod bog\u2019</strong>' +
+    '</div>' +
+    '<div class="formula" style="margin-top:.4rem;color:var(--purple)">' +
+    'Energiya = 2.0&times;(A+T) + 2.9&times;(G+C) kcal/mol<br>' +
+    'E = 2.0&times;'+at+' + 2.9&times;'+gc+' = '+energyAt.toFixed(1)+' + '+energyGc.toFixed(1)+' = <strong>'+totalEnergy+' kcal/mol</strong>' +
+    '</div>';
+
+  document.getElementById('hb-visual').innerHTML=
+    '<label>VODOROD BOG\u02bcLARINING TAQSIMOTI</label>' +
+    '<div style="display:flex;height:28px;border-radius:6px;overflow:hidden;border:1px solid var(--border);margin-top:.4rem">' +
+      '<div style="width:'+pAt+'%;background:linear-gradient(90deg,#1e3a5f,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-family:JetBrains Mono,monospace;font-weight:700;color:#93c5fd">A=T: '+hAt+' ('+pAt+'%)</div>' +
+      '<div style="width:'+pGc+'%;background:linear-gradient(90deg,#14532d,#22c55e);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-family:JetBrains Mono,monospace;font-weight:700;color:#86efac">G≡C: '+hGc+' ('+pGc+'%)</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:1.2rem;margin-top:.5rem;font-size:.75rem;font-family:JetBrains Mono,monospace;flex-wrap:wrap">' +
+      '<span style="color:#60a5fa">■ A=T juftlari: '+at+" ta (har biri 2 bog')</span>" +
+      '<span style="color:#4ade80">■ G≡C juftlari: '+gc+" ta (har biri 3 bog')</span>" +
+    '</div>' +
+    '<div style="margin-top:.9rem"><label>KETMA-KETLIK (rangli)</label>' +
+    '<div class="seqout">'+colorize(seq)+'</div></div>';
+
+  let adv='';
+  if(gc/n>=0.6) adv+='<div class="al al-g">✅ G≡C juftlari ko\u02bcp ('+gcPct+'%) — dupleks juda barqaror, yuqori haroratga chidamli</div>';
+  else if(gc/n<0.3) adv+='<div class="al al-w">⚠️ A=T juftlari ko\u02bcm ('+(100-parseFloat(gcPct)).toFixed(1)+'%) — dupleks nisbatan beqaror</div>';
+  else adv+='<div class="al al-i">ℹ️ A=T va G≡C muvozanatli — o\u02bcrtacha barqarorlik ('+gcPct+'% GC)</div>';
+  adv+='<div class="al al-i" style="margin-top:.5rem">📚 <strong>Biologik ahamiyati:</strong> Ko\u02bcproq G≡C bog\u02bclar → DNK mustahkamroq → replikatsiya va transkriptsiya qiyinroq boshlanadi. Promotor zonalarda AT-boy mintaqalar (TATA-box) bo\u02bclib, ular osonroq ochiladi.</div>';
+  document.getElementById('tm-advice').innerHTML=adv;
+
+  showRes('tm-res');
+}
+function calcTm(){ calcHbond(); }
+
+// ═══════════════ 4. MOLEKULYAR MASSA ═══════════════
+function toggleMwMethod(){
+  var method=document.getElementById('mw-method').value;
+  document.getElementById('mw-exact-card').style.display = method==='exact' ? 'block' : 'none';
+  document.getElementById('mw-avg-card').style.display = method==='avg' ? 'block' : 'none';
+  document.getElementById('mw-ref-card').style.display = method==='exact' ? 'block' : 'none';
+}
+
+function calcMW(){
+  var method=document.getElementById('mw-method').value;
+  var strand=document.getElementById('mw-strand').value;
+  var lenUnit=document.getElementById('mw-lenunit').value;
+  var mW=18.02;
+
+  var n,finalMass,finalN,label,gcPct,atPct,breakHtml,formulaHtml;
+
+  if(method==='avg'){
+    // SODDA O'RTACHA USUL: 1 nukleotid = 345 g/mol
+    n=parseInt(document.getElementById('mw-n-avg').value)||0;
+    if(n===0){alert("Jami nukleotidlar sonini kiriting!");return;}
+
+    var avgMass=345;
+    var rawMass=n*avgMass;
+    // Sodda usulda odatda suv chiqarilmaydi (o'rtacha qiymat allaqachon polimer holatiga mos)
+    var singleMass=rawMass;
+
+    if(strand==='single'){finalMass=singleMass;finalN=n;label="Bir zanjir (sodda usul)";}
+    else{finalMass=singleMass*2;finalN=n*2;label="Ikki zanjir (sodda usul)";}
+
+    gcPct=null; atPct=null;
+
+    formulaHtml='<div class="formula">'+
+      'M = n &times; 345 g/mol<br>'+
+      'M = '+n+' &times; 345 = <strong>'+singleMass.toFixed(2)+' g/mol</strong>'+(strand==='double'?' (1-zanjir)':'')+
+      (strand==='double'?'<br>dsDNA jami = 2 &times; '+singleMass.toFixed(2)+' = <strong>'+finalMass.toFixed(2)+' g/mol = '+(finalMass/1000).toFixed(3)+' kDa</strong>':'')+
+      '</div>';
+
+    breakHtml='<label>HISOB-KITOB (Sodda usul)</label>'+
+      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:.5rem;padding:.85rem;margin-top:.4rem">'+
+      '<div style="display:flex;justify-content:space-between;padding:.35rem 0;font-family:\'JetBrains Mono\',monospace;font-size:.85rem">'+
+      '<span>1 nukleotid (o\'rtacha)</span><span style="color:var(--amber)">345 g/mol</span></div>'+
+      '<div style="display:flex;justify-content:space-between;padding:.35rem 0;border-top:1px solid var(--border);font-family:\'JetBrains Mono\',monospace;font-size:.85rem">'+
+      '<span>Nukleotidlar soni (n)</span><span style="color:var(--cyan)">'+n+'</span></div>'+
+      (strand==='double'?'<div style="display:flex;justify-content:space-between;padding:.35rem 0;border-top:1px solid var(--border);font-family:\'JetBrains Mono\',monospace;font-size:.85rem"><span>Zanjirlar soni</span><span style="color:var(--purple)">2 (dsDNA)</span></div>':'')+
+      '<div style="display:flex;justify-content:space-between;padding:.4rem 0;border-top:1px solid var(--border);font-weight:700;font-family:\'JetBrains Mono\',monospace;font-size:.9rem">'+
+      '<span>JAMI MASSA</span><span style="color:var(--cyan)">'+finalMass.toFixed(2)+' g/mol = '+(finalMass/1000).toFixed(3)+' kDa</span></div>'+
+      '</div>';
+
+  } else {
+    // ANIQ USUL
+    var A=parseInt(document.getElementById('mw-a').value)||0;
+    var T=parseInt(document.getElementById('mw-t').value)||0;
+    var G=parseInt(document.getElementById('mw-g').value)||0;
+    var C=parseInt(document.getElementById('mw-c').value)||0;
+    if(A+T+G+C===0){alert('Kamida bitta nukleotid sonini kiriting!');return;}
+
+    var mA=313.21,mT=304.19,mG=329.21,mC=289.18;
+    n=A+T+G+C;
+    var rawMass=A*mA+T*mT+G*mG+C*mC;
+    var singleMass=rawMass-(n-1)*mW;
+
+    var compA=T,compT=A,compG=C,compC=G;
+    var cRaw=compA*mA+compT*mT+compG*mG+compC*mC;
+    var cMass=cRaw-(n-1)*mW;
+
+    if(strand==='single'){finalMass=singleMass;finalN=n;label='Bir zanjir (ssDNA)';}
+    else{finalMass=singleMass+cMass;finalN=n*2;label='Ikki zanjir (dsDNA)';}
+
+    gcPct=((G+C)/n*100).toFixed(1);
+    atPct=((A+T)/n*100).toFixed(1);
+    var waterLoss=((n-1)*mW).toFixed(2);
+
+    var tableRows='';
+    var bases=[{nm:'A (Adenin)',cnt:A,m:mA,col:'#f87171'},{nm:'T (Tiamin)',cnt:T,m:mT,col:'#60a5fa'},{nm:'G (Guanin)',cnt:G,m:mG,col:'#4ade80'},{nm:'C (Sitozin)',cnt:C,m:mC,col:'#fbbf24'}];
+    bases.forEach(function(r){
+      if(!r.cnt)return;
+      var sub=(r.cnt*r.m).toFixed(2);
+      tableRows+='<tr><td style="border:1px solid var(--border);padding:.38rem .65rem;color:'+r.col+'">'+r.nm+'</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center">'+r.cnt+'</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center">'+r.m+'</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:right;color:var(--cyan)">'+sub+'</td></tr>';
+    });
+
+    var waterRow='<tr><td colspan="3" style="border:1px solid var(--border);padding:.38rem .65rem;color:var(--muted);font-size:.78rem">H&#x2082;O chiqarish ('+(n-1)+'x18.02) — 1-zanjir</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:right;color:var(--pink)">-'+waterLoss+'</td></tr>';
+    var compRow='';
+    if(strand==='double'){
+      var compRows='';
+      var cbases=[{nm:'A (comp=T)',cnt:compA,m:mA,col:'#f87171'},{nm:'T (comp=A)',cnt:compT,m:mT,col:'#60a5fa'},{nm:'G (comp=C)',cnt:compG,m:mG,col:'#4ade80'},{nm:'C (comp=G)',cnt:compC,m:mC,col:'#fbbf24'}];
+      cbases.forEach(function(r){
+        if(!r.cnt)return;
+        var sub=(r.cnt*r.m).toFixed(2);
+        compRows+='<tr><td style="border:1px solid var(--border);padding:.38rem .65rem;color:'+r.col+';opacity:.7">'+r.nm+' (komp.)</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center;opacity:.7">'+r.cnt+'</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:center;opacity:.7">'+r.m+'</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:right;color:var(--purple)">'+(r.cnt*r.m).toFixed(2)+'</td></tr>';
+      });
+      compRow='<tr><td colspan="4" style="border:1px solid var(--border);padding:.3rem .65rem;background:rgba(34,211,238,.05);color:var(--cyan);font-size:.75rem;font-weight:600">Komplementar zanjir (2-zanjir: A&harr;T, G&harr;C)</td></tr>'+compRows+'<tr><td colspan="3" style="border:1px solid var(--border);padding:.38rem .65rem;color:var(--muted);font-size:.78rem">H&#x2082;O chiqarish — 2-zanjir</td><td style="border:1px solid var(--border);padding:.38rem .65rem;text-align:right;color:var(--pink)">-'+waterLoss+'</td></tr>';
+    }
+
+    var formulaA=A>0?'('+A+'x313.21)':''; var formulaT=T>0?'+('+T+'x304.19)':''; var formulaG=G>0?'+('+G+'x329.21)':''; var formulaC=C>0?'+('+C+'x289.18)':'';
+
+    breakHtml='<label>BATAFSIL HISOB-KITOB ('+label+')</label>'+
+      '<div style="overflow-x:auto;margin-top:.4rem">'+
+      '<table style="width:100%;border-collapse:collapse;font-size:.8rem;font-family:\'JetBrains Mono\',monospace">'+
+      '<thead><tr style="background:var(--surface)"><th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:left;color:var(--muted)">Nukleotid</th><th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:center;color:var(--muted)">Soni</th><th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:center;color:var(--muted)">g/mol</th><th style="border:1px solid var(--border);padding:.4rem .65rem;text-align:right;color:var(--muted)">Jami (g/mol)</th></tr></thead>'+
+      '<tbody>'+tableRows+waterRow+compRow+
+      '<tr style="font-weight:700"><td colspan="3" style="border:1px solid var(--border);padding:.45rem .65rem">JAMI</td><td style="border:1px solid var(--border);padding:.45rem .65rem;text-align:right;color:var(--cyan)">'+finalMass.toFixed(2)+' g/mol</td></tr>'+
+      '</tbody></table></div>';
+
+    formulaHtml='<div class="formula">'+
+      'M = '+formulaA+formulaT+formulaG+formulaC+' - '+(n-1)+'x18.02<br>'+
+      'M = '+rawMass.toFixed(2)+' - '+waterLoss+' = <strong>'+singleMass.toFixed(2)+' g/mol</strong>'+(strand==='double'?' (1-zanjir)':'')+
+      (strand==='double'?'<br>dsDNA jami = '+singleMass.toFixed(2)+' + '+cMass.toFixed(2)+' = <strong>'+finalMass.toFixed(2)+' g/mol = '+(finalMass/1000).toFixed(3)+' kDa</strong>':'')+
+      '</div>';
+  }
+
+  var kDa=(finalMass/1000).toFixed(3);
+
+  // ── STATS ──
+  var statsHtml=
+    mkStat(finalMass.toFixed(2)+' g/mol','Jami massa','c-cy')+
+    mkStat(kDa+' kDa','Kilodalton','c-li')+
+    mkStat((finalN||n)+' nt','Jami nukleotidlar','c-am')+
+    mkStat(n+' bp',strand==='single'?'Uzunlik':'Juft uzunligi','c-pu');
+  if(gcPct!==null){
+    statsHtml+=mkStat(gcPct+'%','GC%',parseFloat(gcPct)>=50?'c-li':'c-am')+
+               mkStat(atPct+'%','AT%','c-mu');
+  }
+  document.getElementById('mw-stats').innerHTML=statsHtml;
+
+  // ── UZUNLIK HISOBLASH ──
+  // B-DNA: har bir nukleotid juftligi (bp) = 0.34 nm, har 10 bp = 1 marta aylanish (3.4nm)
+  // ssDNA uchun ham har bir nukleotid taxminan 0.34nm deb olinadi (cho'zilgan holatda boshqacha, lekin standart yondashuv shu)
+  var bpCount = n; // number of base pairs (or nucleotides if single strand)
+  var lengthNm = bpCount * 0.34;
+  var turns = (bpCount/10).toFixed(2);
+
+  var lenVal, lenLabel;
+  if(lenUnit==='nm'){ lenVal=lengthNm.toFixed(2); lenLabel='nm'; }
+  else if(lenUnit==='um'){ lenVal=(lengthNm/1000).toFixed(5); lenLabel='&mu;m'; }
+  else { lenVal=(lengthNm*10).toFixed(1); lenLabel='&#197;'; } // 1nm = 10 Angstrom
+
+  document.getElementById('mw-length').innerHTML=
+    '<label>DNK UZUNLIGI (B-shaklli spiral, 0.34 nm/juftlik)</label>'+
+    '<div class="sgrid" style="margin-top:.4rem">'+
+    mkStat(lenVal+' '+lenLabel,'Fizik uzunlik','c-li')+
+    mkStat(turns,"To'liq spiral aylanishlar (10bp/aylanish)",'c-pu')+
+    mkStat((bpCount*0.34).toFixed(2)+' nm','Tekshirish (n&times;0.34nm)','c-mu')+
+    '</div>'+
+    '<div class="formula" style="margin-top:.6rem">'+
+    'Uzunlik = n &times; 0.34 nm = '+bpCount+' &times; 0.34 = <strong>'+lengthNm.toFixed(2)+' nm</strong><br>'+
+    'Spiral aylanishlar = n / 10 = '+bpCount+' / 10 = <strong>'+turns+' marta</strong>'+
+    '</div>';
+
+  document.getElementById('mw-break').innerHTML=breakHtml+'<div style="margin-top:.75rem">'+formulaHtml+'</div>';
+
+  // ── ADVICE ──
+  var adv='';
+  if(method==='exact'&&strand==='double') adv+='<div class="al al-i">&#x2139;&#xFE0F; Komplementar zanjir avtomatik hisoblandi (Watson-Crick)</div>';
+  if(method==='avg') adv+='<div class="al al-i">&#x2139;&#xFE0F; Sodda usulda barcha nukleotidlar bir xil (345 g/mol) deb olinadi — bu aniq emas, lekin tezkor baholash uchun qulay</div>';
+  adv+='<div class="al al-g" style="margin-top:.5rem">&#x1F4D0; Tezkor tekshirish: M &asymp; '+(strand==='single'?330:660)+'&times;n = '+((strand==='single'?330:660)*n)+' g/mol</div>';
+  document.getElementById('mw-advice').innerHTML=adv;
+
+  showRes('mw-res');
+}
+
+// ═══════════════ 5. TRANSKRIPTSIYA ═══════════════
+function calcTrans(){
+  const raw=document.getElementById('trans-seq').value.trim();
+  if(!raw){alert('DNK ketma-ketligi kiriting!');return;}
+  const seq=clean(raw);
+  if(!seq.length){alert('Faqat A,T,G,C harflari kiriting!');return;}
+  const inputType=document.getElementById('trans-type').value;
+  const proc=document.getElementById('trans-proc').value;
+
+  let mrna='';
+  if(inputType==='coding'){
+    mrna=seq.replace(/T/g,'U');
+  } else {
+    // template 3'→5': complement it, then T→U
+    const comp=seq.split('').map(c=>({A:'T',T:'A',G:'C',C:'G'}[c]||c)).join('');
+    mrna=comp.replace(/T/g,'U');
+  }
+
+  let procNote='';
+  let displayMrna=mrna;
+  if(proc==='euk'){
+    procNote=`<div class="al al-i" style="margin-top:.65rem">
+      ℹ️ <strong>Eukaryotik proses etish:</strong><br>
+      • 5' uchiga m7G qopqoq (7-metilguanozin) qo'yildi — ribosoma tanishi va himoya uchun<br>
+      • 3' uchiga poli-A dum (~200 adenin) qo'shildi — barqarorlik va yadrodan chiqish uchun<br>
+      • Prokaryotlarda bu bosqichlar mavjud emas</div>`;
+    displayMrna=`[m7G-5']${mrna}[AAAA...A-3']`;
+  }
+
+  const Ucnt=(mrna.match(/U/g)||[]).length;
+  const Gcnt=(mrna.match(/G/g)||[]).length;
+  const gcPct=((Ucnt+Gcnt)/mrna.length*100).toFixed(1);// rough
+
+  document.getElementById('trans-out').innerHTML=`
+    <div style="margin-bottom:.9rem"><label>KIRISH DNK (${inputType==='coding'?'Kodlovchi 5→3':'Matritsa 3→5'}) — ${seq.length} bp</label>
+      <div class="seqout">${colorize(seq)}</div></div>
+    <div style="margin-bottom:.9rem"><label>HOSIL BO'LGAN mRNK (5'→3') — ${mrna.length} nt</label>
+      <div class="seqout">${colorize(mrna)}</div></div>
+    ${proc==='euk'?`<div style="margin-bottom:.65rem"><label>PROSES ETILGAN mRNK</label>
+      <div class="seqout" style="color:var(--amber);font-size:.75rem">${displayMrna}</div></div>`:''}
+    <div class="sgrid">
+      ${mkStat(seq.length+'bp','DNK uzunligi','c-cy')}
+      ${mkStat(mrna.length+'nt','mRNK uzunligi','c-li')}
+      ${mkStat(Ucnt,'Urasil (U) soni','c-pu')}
+    </div>
+    ${procNote}`;
+
+  showRes('trans-res');
+}
+
+// ═══════════════ 6. TRANSLYATSIYA ═══════════════
+const CODON={
+  UUU:'Phe(F)',UUC:'Phe(F)',UUA:'Leu(L)',UUG:'Leu(L)',
+  CUU:'Leu(L)',CUC:'Leu(L)',CUA:'Leu(L)',CUG:'Leu(L)',
+  AUU:'Ile(I)',AUC:'Ile(I)',AUA:'Ile(I)',AUG:'Met(M)',
+  GUU:'Val(V)',GUC:'Val(V)',GUA:'Val(V)',GUG:'Val(V)',
+  UCU:'Ser(S)',UCC:'Ser(S)',UCA:'Ser(S)',UCG:'Ser(S)',
+  CCU:'Pro(P)',CCC:'Pro(P)',CCA:'Pro(P)',CCG:'Pro(P)',
+  ACU:'Thr(T)',ACC:'Thr(T)',ACA:'Thr(T)',ACG:'Thr(T)',
+  GCU:'Ala(A)',GCC:'Ala(A)',GCA:'Ala(A)',GCG:'Ala(A)',
+  UAU:'Tyr(Y)',UAC:'Tyr(Y)',UAA:'STOP',UAG:'STOP',
+  CAU:'His(H)',CAC:'His(H)',CAA:'Gln(Q)',CAG:'Gln(Q)',
+  AAU:'Asn(N)',AAC:'Asn(N)',AAA:'Lys(K)',AAG:'Lys(K)',
+  GAU:'Asp(D)',GAC:'Asp(D)',GAA:'Glu(E)',GAG:'Glu(E)',
+  UGU:'Cys(C)',UGC:'Cys(C)',UGA:'STOP',UGG:'Trp(W)',
+  CGU:'Arg(R)',CGC:'Arg(R)',CGA:'Arg(R)',CGG:'Arg(R)',
+  AGU:'Ser(S)',AGC:'Ser(S)',AGA:'Arg(R)',AGG:'Arg(R)',
+  GGU:'Gly(G)',GGC:'Gly(G)',GGA:'Gly(G)',GGG:'Gly(G)'
+};
+const ONE={Phe:'F',Leu:'L',Ile:'I',Met:'M',Val:'V',Ser:'S',Pro:'P',Thr:'T',Ala:'A',Tyr:'Y',His:'H',Gln:'Q',Asn:'N',Lys:'K',Asp:'D',Glu:'E',Cys:'C',Trp:'W',Arg:'R',Gly:'G'};
+
+function calcTransl(){
+  const raw=document.getElementById('transl-seq').value.trim();
+  if(!raw){alert('mRNK ketma-ketligi kiriting!');return;}
+  const rna=cleanU(raw);
+  if(rna.length<3){alert('Kamida 3 ta nukleotid kiriting!');return;}
+
+  const frameV=document.getElementById('transl-frame').value;
+  const stopV=document.getElementById('transl-stop').value;
+
+  let start=0;
+  if(frameV==='auto'){
+    const idx=rna.indexOf('AUG');
+    if(idx===-1){
+      document.getElementById('transl-out').innerHTML='<div class="al al-e">❌ AUG start kodoni topilmadi! mRNK to\'g\'ri boshlanishini tekshiring.</div>';
+      showRes('transl-res');return;
+    }
+    start=idx;
+  } else {
+    start=parseInt(frameV)-1;
+  }
+
+  const codons=[],aas=[];let stopped=false;
+  for(let i=start;i+2<rna.length;i+=3){
+    const cod=rna.slice(i,i+3);if(cod.length<3)break;
+    const aa=CODON[cod]||'???';
+    codons.push(cod);
+    if(aa==='STOP'){stopped=true;if(stopV==='show')aas.push('STOP');break;}
+    aas.push(aa);
+  }
+
+  // one-letter
+  const oneL=aas.filter(a=>a!=='STOP').map(a=>{const n=a.replace(/\(\w\)/,'');return ONE[n]||'?';}).join('');
+
+  let codHtml='<div style="display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.5rem">';
+  codons.forEach((c,i)=>{
+    const aa=CODON[c]||'???';
+    const isS=i===0&&aa==='Met(M)';const isStop=aa==='STOP';
+    const col=isS?'var(--lime)':isStop?'var(--pink)':'var(--cyan)';
+    const bg=isS?'rgba(163,230,53,.13)':isStop?'rgba(244,114,182,.13)':'rgba(34,211,238,.07)';
+    codHtml+=`<div class="ccard" style="border-color:${col}50;background:${bg}"><div class="cc-cod" style="color:${col}">${c}</div><div class="cc-aa">${aa}</div></div>`;
+  });
+  codHtml+='</div>';
+
+  const aaCount=aas.filter(a=>a!=='STOP').length;
+  document.getElementById('transl-out').innerHTML=`
+    <div style="margin-bottom:.9rem"><label>mRNK KETMA-KETLIGI — ${rna.length} nt</label>
+      <div class="seqout">${colorize(rna)}</div></div>
+    <div class="sgrid">
+      ${mkStat(aaCount,'Aminokislota','c-cy')}
+      ${mkStat(codons.length,'Kodon soni','c-li')}
+      ${mkStat(stopped?'Ha':'Yo\'q','Stop kodon',stopped?'c-pk':'c-am')}
+      ${mkStat(start+1+'.nt','Boshlanish','c-pu')}
+    </div>
+    <div style="margin-top:.9rem"><label>OQSIL KETMA-KETLIGI (bir harfli)</label>
+      <div class="seqout" style="color:var(--lime);letter-spacing:.12em;font-size:.9rem">${oneL||'—'}</div></div>
+    <div style="margin-top:.9rem"><label>KODON BO'YICHA TAHLIL</label>${codHtml}</div>
+    ${!stopped?'<div class="al al-w" style="margin-top:.65rem">⚠️ Stop kodon topilmadi — ketma-ketlik to\'liq emas yoki noto\'g\'ri o\'qish ramkasi tanlangan</div>':''}
+  `;
+
+  showRes('transl-res');
+}
+
+// ═══════════════ 7. CpG ═══════════════
+function calcCpG(){
+  const raw=document.getElementById('cpg-seq').value.trim();
+  if(!raw){alert('DNK ketma-ketligi kiriting!');return;}
+  const seq=clean(raw);
+  if(seq.length<20){alert('Kamida 20 bp kiriting!');return;}
+
+  let cpg=0,C=0,G=0;
+  for(let i=0;i<seq.length-1;i++){if(seq[i]==='C'&&seq[i+1]==='G')cpg++;}
+  for(const c of seq){if(c==='C')C++;else if(c==='G')G++;}
+
+  const n=seq.length;
+  const gc=((C+G)/n*100);
+  const exp=(C*G)/n;
+  const ratio=exp>0?(cpg/exp):0;
+
+  document.getElementById('cpg-stats').innerHTML=
+    mkStat(cpg,'CpG dinukleotid','c-cy')+
+    mkStat(gc.toFixed(1)+'%','GC%',gc>=50?'c-li':'c-am')+
+    mkStat(ratio.toFixed(2),'CpG nisbati (obs/exp)',ratio>=0.6?'c-li':'c-pk')+
+    mkStat(exp.toFixed(1),'Kutilgan CpG','c-pu')+
+    mkStat(n+'bp','Uzunlik',n>=200?'c-li':'c-am');
+
+  const isCpG=gc>=50&&ratio>=0.6&&n>=200;
+  const partial=gc>=50&&ratio>=0.6;
+
+  let v='';
+  if(isCpG){
+    v=`<div class="al al-g">✅ <strong>CpG OROLI ANIQLANDI!</strong><br>
+      GC% = ${gc.toFixed(1)}% ≥ 50% ✓ | CpG nisbati = ${ratio.toFixed(2)} ≥ 0.6 ✓ | Uzunlik = ${n}bp ≥ 200bp ✓<br><br>
+      🔬 Bu zona gen promotorida joylashgan bo'lib, metilatsiya orqali gen ifodasini boshqaradi (epigenetik regulatsiya).</div>`;
+  } else if(partial){
+    v=`<div class="al al-w">⚡ Qisman CpG xususiyatlari — GC% va nisbat yaxshi, lekin uzunlik yetarli emas (${n}bp &lt; 200bp)</div>`;
+  } else {
+    const miss=[];
+    if(gc<50)miss.push(`GC% past (${gc.toFixed(1)}%)`);
+    if(ratio<0.6)miss.push(`CpG nisbati past (${ratio.toFixed(2)})`);
+    if(n<200)miss.push(`Uzunlik qisqa (${n}bp)`);
+    v=`<div class="al al-e">❌ CpG oroli emas. Bajarilmagan mezonlar: ${miss.join(', ')}</div>`;
+  }
+  document.getElementById('cpg-verdict').innerHTML=v;
+  showRes('cpg-res');
+}
+
+// ═══════════════ 8. PRIMER TAHLILI ═══════════════
+function calcPrimer(){
+  const fraw=document.getElementById('fwd-seq').value.trim();
+  const rraw=document.getElementById('rev-seq').value.trim();
+  if(!fraw||!rraw){alert('Ikkala primerni ham kiriting!');return;}
+  const fwd=clean(fraw),rev=clean(rraw);
+  if(fwd.length<5||rev.length<5){alert('Primerlar juda qisqa!');return;}
+  const na=parseFloat(document.getElementById('p-na').value)||50;
+
+  function pStats(seq){
+    let A=0,T=0,G=0,C=0;
+    for(const c of seq){if(c==='A')A++;else if(c==='T')T++;else if(c==='G')G++;else if(c==='C')C++;}
+    const n=seq.length,gc=(G+C)/n*100;
+    const tm=n<=13?2*(A+T)+4*(G+C):81.5+16.6*Math.log10(na/1000)+0.41*gc-675/n;
+    const ta=(tm-5).toFixed(1);
+    // hairpin: simple check
+    let hp=false;
+    for(let i=0;i<n-7;i++){
+      const s=seq.slice(i,i+4);
+      const sc=s.split('').reverse().map(c=>({A:'T',T:'A',G:'C',C:'G'}[c]||c)).join('');
+      if(seq.indexOf(sc,i+5)!==-1){hp=true;break;}
+    }
+    return{n,A,T,G,C,gc:gc.toFixed(1),tm:tm.toFixed(1),ta,hp};
+  }
+
+  const F=pStats(fwd),R=pStats(rev);
+  const tmDiff=Math.abs(parseFloat(F.tm)-parseFloat(R.tm)).toFixed(1);
+  const recTa=(Math.min(parseFloat(F.tm),parseFloat(R.tm))-5).toFixed(1);
+
+  // Dimer check
+  const rcF=fwd.split('').reverse().map(c=>({A:'T',T:'A',G:'C',C:'G'}[c]||c)).join('');
+  let dim=0;for(let i=0;i<rev.length-3;i++){if(rcF.includes(rev.slice(i,i+4)))dim++;}
+
+  function pCard(label,seq,st,col){
+    return`<div>
+      <label style="color:${col}">${label}</label>
+      <div class="seqout">${colorize(seq)}</div>
+      <div class="sgrid" style="margin-top:.6rem;grid-template-columns:1fr 1fr 1fr 1fr">
+        ${mkStat(st.n+'bp','Uzunlik','c-cy')}
+        ${mkStat(st.gc+'%','GC%',parseFloat(st.gc)>=40&&parseFloat(st.gc)<=60?'c-li':'c-am')}
+        ${mkStat(st.tm+'°C','Tm','c-pu')}
+        ${mkStat(st.ta+'°C','Ta','c-am')}
+      </div>
+    </div>`;
+  }
+
+  let alerts='';
+  if(parseFloat(tmDiff)>5) alerts+=`<div class="al al-w">⚠️ Tm farqi ${tmDiff}°C — 5°C dan yuqori. Nospetsifik amplifikatsiya xavfi bor.</div>`;
+  else alerts+=`<div class="al al-g">✅ Tm farqi maqbul: ${tmDiff}°C ≤ 5°C</div>`;
+  if(dim>2) alerts+=`<div class="al al-w">⚠️ Primer-dimer xavfi aniqlandi — primerlar bir-biriga bog'lanishi mumkin</div>`;
+  if(F.hp||R.hp) alerts+=`<div class="al al-w">⚠️ Soch-to'g'nok (hairpin) strukturasi aniqlandi</div>`;
+  if(parseFloat(F.gc)>=40&&parseFloat(F.gc)<=60&&parseFloat(R.gc)>=40&&parseFloat(R.gc)<=60&&parseFloat(tmDiff)<=5&&dim<=2&&!F.hp&&!R.hp){
+    alerts+=`<div class="al al-g">✅ Ikkala primer ham PCR uchun optimal parametrlarga ega!</div>`;
+  }
+
+  document.getElementById('primer-out').innerHTML=`
+    <div class="row2" style="margin-bottom:.9rem">
+      ${pCard('▶ FORWARD PRIMER',fwd,F,'var(--cyan)')}
+      ${pCard('◀ REVERSE PRIMER',rev,R,'var(--lime)')}
+    </div>
+    <label>PCR UMUMIY PARAMETRLARI</label>
+    <div class="sgrid" style="margin-top:.5rem">
+      ${mkStat(recTa+'°C','Tavsiya etilgan Ta','c-cy')}
+      ${mkStat(tmDiff+'°C','Tm farqi',parseFloat(tmDiff)>5?'c-pk':'c-li')}
+      ${mkStat(dim>2?'Yuqori':'Past','Dimer xavfi',dim>2?'c-pk':'c-li')}
+      ${mkStat((F.hp||R.hp)?'Bor':'Yo\'q','Hairpin',(F.hp||R.hp)?'c-pk':'c-li')}
+    </div>
+    ${alerts}`;
+
+  showRes('primer-res');
+}
+</script>
+</body>
+</html>
